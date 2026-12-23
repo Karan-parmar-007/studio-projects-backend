@@ -34,7 +34,7 @@ jobs:
           cache: pip
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements-solar.txt
 
       - name: Tests
         env:
@@ -107,6 +107,31 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
             type=sha,format=long,prefix=
 
+      - name: Solar image metadata
+        id: meta-solar
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-solar
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=long,prefix=
+
+      # Same code, plus OpenCV, pyproj and rasterio (Solar Inspection worker).
+      - name: Build and push solar image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./Dockerfile
+          target: solar
+          push: true
+          platforms: linux/amd64
+          tags: ${{ steps.meta-solar.outputs.tags }}
+          labels: ${{ steps.meta-solar.outputs.labels }}
+          provenance: false
+          sbom: false
+          cache-from: type=gha,scope=solar
+          cache-to: type=gha,mode=max,scope=solar
+
       # Same code, plus Docling/GLiNER2/CPU torch and their models (document ingestion).
       - name: Build and push worker image
         uses: docker/build-push-action@v7
@@ -127,7 +152,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          for pkg in "${IMAGE_NAME#*/}" "${IMAGE_NAME#*/}-worker"; do
+          for pkg in "${IMAGE_NAME#*/}" "${IMAGE_NAME#*/}-worker" "${IMAGE_NAME#*/}-solar"; do
             gh api --method PATCH \
               -H "Accept: application/vnd.github+json" \
               "/user/packages/container/${pkg}/visibility" \
@@ -189,6 +214,22 @@ jobs:
                   esac
                 done
 
+            # Solar worker, only once the server compose file defines it.
+            if docker compose config --services | grep -qx studio-solar-worker; then
+              export STUDIO_SOLAR_IMAGE="${IMAGE}-solar"
+              docker compose pull studio-solar-worker
+              docker compose up -d --no-deps --pull never --force-recreate studio-solar-worker
+              NEW_SOLAR_ID="$(docker inspect -f '{{.Image}}' studio-solar-worker)"
+              docker images --no-trunc --format '{{.ID}} {{.Repository}}:{{.Tag}}' "${IMAGE}-solar" \
+                | while read -r id ref; do
+                    [ "$id" = "$NEW_SOLAR_ID" ] && continue
+                    case "$ref" in
+                      *:"<none>") docker rmi "$id" || true ;;
+                      *) docker rmi "$ref" || true ;;
+                    esac
+                  done
+            fi
+
             NEW_IMAGE_ID="$(docker inspect -f '{{.Image}}' "$SERVICE")"
             # Remove every other local version of this app's image (any tag), then
             # dangling layers and build cache. Scoped to this image so a parallel
@@ -235,5 +276,22 @@ jobs:
         continue-on-error: true
         with:
           package-name: studio-projects-backend-worker
+          package-type: container
+          min-versions-to-keep: 3
+
+      - name: Delete untagged solar GHCR versions
+        uses: actions/delete-package-versions@v5
+        continue-on-error: true
+        with:
+          package-name: studio-projects-backend-solar
+          package-type: container
+          min-versions-to-keep: 0
+          delete-only-untagged-versions: true
+
+      - name: Keep last 3 tagged solar GHCR versions
+        uses: actions/delete-package-versions@v5
+        continue-on-error: true
+        with:
+          package-name: studio-projects-backend-solar
           package-type: container
           min-versions-to-keep: 3

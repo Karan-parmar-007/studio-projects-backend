@@ -22,8 +22,8 @@ class PostgresSession:
             connect_args={
                 "server_settings": {
                     "timezone": "UTC",
-                    # public too: the pgvector extension's types and operators live there.
-                    "search_path": f"{db_settings.POSTGRES_SCHEMA},public",
+                    # public: pgvector. gis: PostGIS. A missing schema in search_path is ignored.
+                    "search_path": f"{db_settings.POSTGRES_SCHEMA},public,gis",
                 }
             },
         )

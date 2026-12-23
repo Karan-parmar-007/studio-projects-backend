@@ -8,6 +8,7 @@ from app.api.routes.health import health_routes
 from app.api.routes.projects import project_routes
 from app.api.routes.rag import rag_routes
 from app.api.routes.services import service_routes
+from app.api.routes.solar import solar_routes
 from app.api.routes.settings import settings_routes
 from app.api.routes.llm import llm_public_routes, llm_routes
 from app.api.routes.whisperflow import whisperflow_public_routes, whisperflow_routes
@@ -22,6 +23,7 @@ main_router.include_router(downloads_routes.router)
 # Signed in or not, as each product's admin setting allows (chatbot, rag)
 main_router.include_router(chatbot_routes.router)
 main_router.include_router(rag_routes.router)
+main_router.include_router(solar_routes.router)
 
 # Signed in (SSO cookie + CSRF)
 main_router.include_router(service_routes.router)

@@ -1,0 +1,5 @@
+# Solar worker image and CI. OpenCV stays on 4.x: alignment uses findTransformECC.
+-r requirements.txt
+opencv-python-headless>=4.10,<5
+pyproj>=3.8
+rasterio>=1.5
