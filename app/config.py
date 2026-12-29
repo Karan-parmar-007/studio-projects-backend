@@ -142,23 +142,8 @@ class RagSettings(BaseSettings):
         return ""
 
 
-class SolarSettings(BaseSettings):
-    """Solar Inspection. The fault model runs on the PC gateway (SOLAR_GATEWAY_URL)."""
-
-    # Empty = do not call the gateway; status reports the model as offline.
-    SOLAR_GATEWAY_URL: str = ""
-    SOLAR_UPLOAD_MAX_MB: int = 80
-    SOLAR_UPLOADS_PER_DAY: int = 5
-    SOLAR_UPLOAD_TTL_HOURS: int = 24
-    SOLAR_DELTA_T_MIN: float = 10
-    SOLAR_DELTA_T_HIGH: float = 20
-
-    model_config = _base_config
-
-
 db_settings = DatabaseSettings()
 auth_settings = AuthSettings()
 cors_settings = CorsSettings()
 garage_settings = GarageSettings()
 rag_settings = RagSettings()
-solar_settings = SolarSettings()

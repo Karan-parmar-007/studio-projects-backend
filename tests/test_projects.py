@@ -6,11 +6,6 @@ def test_products_are_public(anon_client):
     assert "llm" in slugs
     assert "chatbot" in slugs
     assert "rag" in slugs
-    assert "solar" in slugs
-    solar = next(item for item in response.json() if item["slug"] == "solar")
-    assert solar["page"] == "/products/solar"
-    assert solar["playground"] is True
-    assert solar["status"] == "live"
     flow = next(item for item in response.json() if item["slug"] == "whisperflow")
     assert flow["page"] == "/whisperflow-clone"
     assert flow["playground"] is True

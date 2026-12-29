@@ -50,34 +50,6 @@ USER appuser
 
 CMD ["python", "worker.py"]
 
-FROM builder AS solar-builder
-
-COPY requirements-solar.txt .
-RUN pip install --no-cache-dir -r requirements-solar.txt
-
-FROM python:3.12-slim AS solar
-
-LABEL org.opencontainers.image.source=https://github.com/Karan-parmar-007/studio-projects-backend
-LABEL org.opencontainers.image.description="Studio solar worker: sensor sync, alignment, temperatures"
-
-WORKDIR /app
-
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    PATH="/opt/venv/bin:$PATH"
-
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends libglib2.0-0 libexpat1 \
-    && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --uid 1000 appuser
-
-COPY --from=solar-builder /opt/venv /opt/venv
-COPY --chown=appuser:appuser . .
-
-USER appuser
-
-CMD ["python", "solar_worker.py"]
-
 FROM python:3.12-slim AS api
 
 LABEL org.opencontainers.image.source=https://github.com/Karan-parmar-007/studio-projects-backend

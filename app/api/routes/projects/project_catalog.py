@@ -141,46 +141,6 @@ PROJECTS: list[dict] = [
         ],
     },
     {
-        "slug": "solar",
-        "name": "Solar Inspection",
-        "tagline": "A simulated plant. The thermal crops are real.",
-        "description": (
-            "Upload a drone mission ZIP of a simulated solar plant, or open the demo flight. "
-            "The map shows module outlines and faults. The plant is simulated; the thermal "
-            "module crops are real infrared images."
-        ),
-        "status": "live",
-        "page": "/products/solar",
-        "playground": True,
-        "apps": [],
-        "endpoints": [
-            {
-                "operation": "status",
-                "method": "GET",
-                "path": "/api/studio/solar/status",
-                "summary": "Whether the fault model is online, the queue, and upload limits.",
-            },
-            {
-                "operation": "missions",
-                "method": "GET",
-                "path": "/api/studio/solar/missions",
-                "summary": "Demo missions, plus your own uploads when you are signed in.",
-            },
-            {
-                "operation": "upload",
-                "method": "POST",
-                "path": "/api/studio/solar/missions",
-                "summary": "Upload one mission ZIP (multipart, field 'file'). Sign-in required.",
-            },
-            {
-                "operation": "defects",
-                "method": "GET",
-                "path": "/api/studio/solar/missions/{id}/defects",
-                "summary": "Faults as a GeoJSON FeatureCollection of module polygons.",
-            },
-        ],
-    },
-    {
         "slug": "chatbot",
         "name": "Assistant",
         "tagline": "Ask about Karan and Studio.",
